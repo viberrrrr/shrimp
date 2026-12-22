@@ -1,0 +1,8 @@
+[rate()] cannot find `rate` in module `shop` ── examples/errors/parent_scope.shr:5:39 
+
+   5  │     pub fn price(n: i32) -> i32 { n * rate() }
+      │                                       ──────
+      │                                       ╰── `rate` is defined in the crate root, not in this module
+
+  fix  add `use crate::rate;` or write `crate::rate`
+

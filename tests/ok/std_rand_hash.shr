@@ -1,0 +1,44 @@
+use std::rand::*;
+use std::hash::*;
+
+fn main() {
+    let mut r = seed(42);
+    println(next(&mut r), " ", next(&mut r), " ", next(&mut r));
+    let mut inside = true;
+    let mut lo_seen = false;
+    let mut hi_seen = false;
+    for i in 0..10000 {
+        let x = range(&mut r, 1, 6);
+        if x < 1 || x > 6 { inside = false; }
+        if x == 1 { lo_seen = true; }
+        if x == 6 { hi_seen = true; }
+    }
+    println(inside, lo_seen, hi_seen);
+    let mut sum = 0.0;
+    for i in 0..1000 { sum = sum + unit(&mut r); }
+    println(sum > 400.0 && sum < 600.0);
+    let mut a: [i32; 10] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    shuffle(&mut r, &mut a);
+    let mut total = 0;
+    for i in 0..10 { total = total + a[i]; }
+    println(total);
+
+    let s: [u8; 5] = [104, 101, 108, 108, 111];
+    println(fnv1a(&s), " ", fnv1a(&s[0..0]), " ", mix(1));
+
+    let mut keys: Vec<i64> = Vec::with_len(64, 0);
+    let mut vals: Vec<i64> = Vec::with_len(64, 0);
+    let mut used: Vec<u8> = Vec::with_len(64, 0);
+    let mut ok = true;
+    for i in 0..50 {
+        if !put(&mut keys[0..64], &mut vals[0..64], &mut used[0..64], i * 37, i * i) { ok = false; }
+    }
+    put(&mut keys[0..64], &mut vals[0..64], &mut used[0..64], 37, 1000);
+    let mut found = 0;
+    let mut sumv: i64 = 0;
+    for i in 0..60 {
+        let f = get(&keys[0..64], &vals[0..64], &used[0..64], i * 37);
+        if f.ok { found = found + 1; sumv = sumv + f.value; }
+    }
+    println(ok, " ", found, " ", sumv);
+}

@@ -1,0 +1,38 @@
+// Модули: вложенные `mod`, `pub`, `use`, `super`, glob-импорт и файл-модуль (geometry.shr).
+
+mod bank {
+    pub struct Account { pub id: u32, pub balance: i64 }
+
+    pub fn open(id: u32) -> Account {
+        Account { id: id, balance: 0 }
+    }
+
+    pub fn deposit(a: Account, amount: int<1, 1000000>) -> Account {
+        Account { id: a.id, balance: a.balance + amount }
+    }
+
+    pub mod audit {
+        use super::Account;                 // приватный импорт родителя
+        pub fn total(a: Account, b: Account) -> i64 {
+            weight(a.balance) + weight(b.balance)
+        }
+        fn weight(x: i64) -> i64 { x }      // приватная: видна только внутри `audit`
+    }
+
+    pub use self::audit::total;             // реэкспорт: bank::total
+}
+
+mod geometry;                               // файл geometry.shr рядом с этим
+
+use bank::Account;
+use geometry::shapes::{area, Shape};
+use geometry::*;
+
+fn main() {
+    let a = bank::deposit(bank::open(1), 500);
+    let b = bank::deposit(Account { id: 2, balance: 70 }, 30);
+    println("total = ", bank::total(a, b));
+
+    println("origin dist2 = ", dist2(3, 4));
+    println("area = ", area(Shape::Rect(3, 5)), " ", area(Shape::Square(4)));
+}

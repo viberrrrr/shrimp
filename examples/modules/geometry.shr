@@ -1,0 +1,14 @@
+pub fn dist2(x: int<-1000, 1000>, y: int<-1000, 1000>) -> i64 {
+    (x * x + y * y) as i64
+}
+
+pub mod shapes {
+    pub enum Shape { Rect(i32, i32), Square(i32) }
+
+    pub fn area(s: Shape) -> i32 {
+        match s {
+            Shape::Rect(w, h) => w * h,
+            Shape::Square(a) => a * a,
+        }
+    }
+}

@@ -1,0 +1,9 @@
+// Приватная функция модуля недоступна снаружи.
+mod bank {
+    fn secret() -> i32 { 42 }
+    pub fn open() -> i32 { secret() }
+}
+
+fn main() {
+    println(bank::secret());
+}

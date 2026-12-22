@@ -1,0 +1,1 @@
+fn main() { let v = Vec::with_len(2, 1); v = Vec::with_len(3, 1); }

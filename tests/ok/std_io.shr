@@ -1,0 +1,20 @@
+use std::io::*;
+use std::bytes::*;
+
+fn main() {
+    let path: [u8; 20] = [111, 117, 116, 47, 115, 116, 100, 95, 105, 111, 95, 116, 101, 115, 116, 46, 116, 120, 116, 0];  // out/std_io_test.txt\0
+    let mut data: Vec<u8> = Vec::new();
+    push_bytes(&mut data, &path[0..3]);
+    push_i64(&mut data, 12345);
+    push(&mut data, 10);
+    println(file_exists(&path[0..19]));
+    println(write_file(&path[0..19], &data[0..len(data)]));
+    println(file_exists(&path[0..19]));
+    println(append_file(&path[0..19], &data[0..len(data)]));
+    let mut back: Vec<u8> = Vec::new();
+    println(read_file(&path[0..19], &mut back));
+    println(len(back), " ", find(&back[0..len(back)], &data[0..len(data)]));
+    print(&back);
+    let mut none: Vec<u8> = Vec::new();
+    println(read_file(&path[0..3], &mut none), " ", len(none));
+}

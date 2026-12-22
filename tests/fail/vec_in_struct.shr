@@ -1,0 +1,2 @@
+struct S { v: Vec<i32> }
+fn main() { let s = S { v: Vec::with_len(1, 0) }; }

@@ -1,0 +1,80 @@
+// срезы и куча
+
+fn sum(s: &[i64]) -> i64 {
+    let mut t: i64 = 0;
+    for i in 0..len(s) {
+        t += s[i];          // i < len(s) доказано циклом: проверки границ нет
+    }
+    t
+}
+
+fn fill(s: &mut [i32], v: i32) {
+    for i in 0..len(s) { s[i] = v + (i as i32); }
+}
+
+fn first_or(s: &[i32], d: i32) -> i32 {
+    if len(s) > 0 { s[0] } else { d }
+}
+
+fn at(s: &[i32], i: u64) -> i32 {
+    if i < len(s) { s[i] } else { -1 }   // сужение через условие
+}
+
+fn make(n: u32) -> Vec<i64> {
+    let mut v: Vec<i64> = Vec::new();
+    for i in 0..n { push(&mut v, (i * i) as i64); }
+    v
+}
+
+fn consume(v: Vec<i64>) -> i64 { sum(&v) }
+
+fn count_primes(n: u32) -> u64 {
+    let mut s = Vec::with_len(n + 1, true);
+    let mut c: u64 = 0;
+    for i in 2..=n {
+        if s[i] {
+            c += 1;
+            let mut j = i * i;
+            while j <= n { s[j] = false; j += i; }
+        }
+    }
+    c
+}
+
+fn main() {
+    let a = [10, 20, 30, 40, 50];
+    let mut b: [i32; 8] = [0; 8];
+    fill(&mut b, 100);
+    println(first_or(&a, 0), " ", first_or(&b[2..2], -7), " ", at(&a, 3), " ", at(&a, 9));
+    println(b[0], " ", b[7]);
+    let w = [1, 2, 3, 4, 5, 6];
+    let mut big: [i64; 6] = [1, 2, 3, 4, 5, 6];
+    println(sum(&big), " ", sum(&big[1..4]), " ", sum(&big[..2]), " ", sum(&big[4..]));
+    big[0] = 100;
+
+    let v = make(10);
+    println(len(v), " ", v[3], " ", sum(&v), " ", sum(&v[2..5]));
+    let total = consume(v);          // v перемещён, будет освобождён внутри consume
+    println(total);
+
+    println(count_primes(100000));
+
+    // утечки: 2 млн выделений по 8 КБ = 16 ГБ, если не освобождать
+    let mut acc: i64 = 0;
+    for r in 0..2000000 {
+        let t = Vec::with_len(1000, r as i64);
+        if r % 3 == 0 { continue; }
+        acc += t[999];
+        if acc > 1000000000000 { break; }
+    }
+    println("acc ", acc);
+
+    let mut z: Vec<i32> = Vec::new();
+    push(&mut z, 5);
+    push(&mut z, 6);
+    z = Vec::with_len(3, 9);          // старый буфер освобождается
+    println(len(z), " ", z[0] + z[2]);
+    let k = 7;
+    println(z[k]);                    // индекс за границей -> trap
+    println("unreachable");
+}

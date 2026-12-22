@@ -1,0 +1,1 @@
+fn main() { let mut s: i64 = 0; par for i in 0..10 { s += i; } println(s); }

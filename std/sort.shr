@@ -1,0 +1,76 @@
+// std::sort — сортировка и бинарный поиск для срезов чисел любого типа (`&mut [i32]`, `&mut [f64]`, ...).
+
+// Пирамидальная сортировка: O(n log n) в худшем случае, без дополнительной памяти.
+pub fn sort<T>(a: &mut [T]) {
+    let n = len(a);
+    if n < 2 { return; }
+    // построение кучи
+    let mut start = n / 2;
+    while start > 0 {
+        start = start - 1;
+        sift_down(a, start, n);
+    }
+    let mut end = n;
+    while end > 1 {
+        end = end - 1;
+        let t = a[0];
+        a[0] = a[end];
+        a[end] = t;
+        sift_down(a, 0, end);
+    }
+}
+
+fn sift_down<T>(a: &mut [T], from: i64, end: i64) where end <= len(a) {
+    let mut root = from;
+    loop {
+        let child: i64 = root * 2 + 1;
+        if child >= end { break; }
+        let mut big = child;
+        if child + 1 < end && a[child + 1] > a[child] { big = child + 1; }
+        if a[big] > a[root] {
+            let t = a[root];
+            a[root] = a[big];
+            a[big] = t;
+            root = big;
+        } else {
+            break;
+        }
+    }
+}
+
+// Простая сортировка вставками: быстрее на коротких и почти упорядоченных срезах, устойчива.
+pub fn insertion_sort<T>(a: &mut [T]) {
+    for i in 1..len(a) {
+        let x = a[i];
+        let mut j = i;
+        while j > 0 && a[j - 1] > x {
+            a[j] = a[j - 1];
+            j = j - 1;
+        }
+        a[j] = x;
+    }
+}
+
+pub fn is_sorted<T>(a: &[T]) -> bool {
+    for i in 1..len(a) {
+        if a[i - 1] > a[i] { return false; }
+    }
+    true
+}
+
+// Бинарный поиск в отсортированном срезе: индекс элемента или -1.
+pub fn binary_search<T>(a: &[T], x: T) -> i64 {
+    let mut lo: i64 = 0;
+    let mut hi: i64 = len(a);
+    while lo < hi {
+        let mid: i64 = lo + (hi -% lo) / 2;
+        if a[mid] < x {
+            lo = mid + 1;
+        } else if a[mid] > x {
+            hi = mid;
+        } else {
+            return mid;
+        }
+    }
+    -1
+}

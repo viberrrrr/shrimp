@@ -1,0 +1,29 @@
+// Скалярное произведение; @fast = разрешить переассоциацию float (векторизация редукции)
+const N: int = 16384;
+static mut A: [f64; N];
+static mut B: [f64; N];
+
+@fast
+fn dot(a: &[f64; N], b: &[f64; N]) -> f64 {
+    let mut s = 0.0;
+    for i in 0..N {
+        s = s + a[i] * b[i];
+    }
+    s
+}
+
+fn main() {
+    for i in 0..N {
+        A[i] = (i % 100) as f64 * 0.01;
+        B[i] = (i % 7) as f64 * 0.5;
+    }
+    let t0 = clock_ns();
+    let mut total = 0.0;
+    for _rep in 0..200000 {
+        A[0] = A[0] + 1.0;
+        total = total + dot(&A, &B);
+    }
+    let t1 = clock_ns();
+    println("checksum ", total);
+    println("ms ", (t1 -% t0) / 1000000);
+}

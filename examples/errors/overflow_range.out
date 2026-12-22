@@ -1,0 +1,8 @@
+[pick(&a, 4)] argument of `pick`: value 4 can never fit `int<0, 3>` ── examples/errors/overflow_range.shr:8:13 
+
+   8  │     println(pick(&a, 4));
+      │             ───────────
+      │             ╰── 4 is outside `int<0, 3>`
+
+  help `int<0, 3>` accepts only [0, 3]
+

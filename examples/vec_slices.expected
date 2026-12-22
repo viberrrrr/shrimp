@@ -1,0 +1,6 @@
+len = 10, sum = 285, middle = 50
+buf[0] = 100, buf[5] = 105
+get_or: 102 -1
+dot = 300 (11)
+consumed: 285
+acc = 4999950000

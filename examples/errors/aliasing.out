@@ -1,0 +1,8 @@
+[add(&mut x, &x)] aliasing violation: `x` is passed by `&mut` and also by another reference in the same call ── examples/errors/aliasing.shr:8:5 
+
+   8  │     add(&mut x, &x);
+      │     ───────────────
+      │     ╰── `x` is borrowed mutably here, and again in this call
+
+  help pass disjoint fields (`&mut p.x`, `&mut p.y`) or split the call in two
+

@@ -1,0 +1,2 @@
+fn get(a: &[i32; 4], i: int<0, 3>) -> i32 { a[i] }
+fn main() { let a = [1, 2, 3, 4]; let mut i = 0; i += 4; println(get(&a, i)); }

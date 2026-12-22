@@ -1,0 +1,17 @@
+// FFI: вызовы libc/libm через extern fn (скаляры, f64, срез как указатель, строковый литерал).
+extern fn sin(x: f64) -> f64;
+extern fn abs(x: i32) -> i32;
+extern fn strlen(s: &[u8]) -> u64;
+extern fn memset(p: &mut [u8], c: i32, n: u64) -> u64;
+extern fn srand(seed: u32);
+
+fn main() {
+    println(abs(-42), " ", abs(7));
+    println(sin(0.0));
+    println(strlen("hello"));
+    let mut buf: [u8; 4] = [65, 66, 67, 0];
+    println(strlen(&buf));
+    memset(&mut buf, 0, 4);
+    println(strlen(&buf), " ", buf[1]);
+    srand(1);
+}

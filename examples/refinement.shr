@@ -1,0 +1,51 @@
+// Уточнённые типы: диапазоны, `where`-предикаты и сужение по условиям.
+// Проверки, которые компилятор доказал, не существуют в коде.
+
+type Port = u16 where self >= 1;
+type Percent = int<0, 1000> where self <= 100 && self != 0;
+type Digit = int<0, 9>;
+
+// Диапазон результата считается точно: переполнения нет, проверок нет.
+fn mix(a: Digit, b: Digit) -> int<0, 99> {
+    a * 10 + b
+}
+
+// Предусловие сужает параметр: x * x гарантированно помещается в i64.
+fn square(x: i32) -> i64 where x > 0 && x < 1000 {
+    (x * x) as i64
+}
+
+fn bucket(p: Port) -> u32 {
+    1000 / p                      // деления на ноль быть не может: Port >= 1
+}
+
+fn classify(n: int<0, 1000>) -> u8 {
+    if n < 10 {
+        1
+    } else if n < 100 {
+        2                         // здесь компилятор знает: 10 <= n < 100
+    } else {
+        3
+    }
+}
+
+fn main() {
+    println("mix(4, 2) = ", mix(4, 2));
+    println("square(31) = ", square(31));
+    let p: Port = 8080;
+    let q: Percent = 50;
+    println("bucket = ", bucket(p), ", percent = ", q);
+    println("classify: ", classify(5), " ", classify(50), " ", classify(500));
+
+    println(describe(64), " ", describe(640));
+}
+
+// Сужение по условию: внутри `if` диапазон n уже известен.
+fn describe(n: int<0, 1000>) -> u32 {
+    if n < 100 {
+        let small: Digit = n / 11;      // n < 100  =>  n / 11 <= 9
+        small
+    } else {
+        n - 99                          // n >= 100  =>  результат положителен
+    }
+}

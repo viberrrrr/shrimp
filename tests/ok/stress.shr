@@ -1,0 +1,64 @@
+struct P { x: i32, y: i32 }
+struct Grid<T, const W: int, const H: int> { cells: [[T; W]; H] }
+enum Opt<T> { Some(T), None }
+
+fn mk(a: i32, b: i32) -> P { P { x: a, y: b } }
+fn addp(p: P, q: P) -> P { P { x: p.x + q.x, y: p.y + q.y } }
+fn unwrap_or<T>(o: Opt<T>, d: T) -> T {
+    match o { Opt::Some(v) => v, Opt::None => d }
+}
+fn find(a: &[i32; 6], key: i32) -> Opt<int<0, 5>> {
+    for i in 0..6 {
+        if a[i] == key { return Opt::Some(i); }
+    }
+    Opt::None
+}
+fn sum_arr(a: [i32; 4]) -> i32 { a[0] + a[1] + a[2] + a[3] }
+fn gsum<const W: int, const H: int>(g: &Grid<i32, W, H>) -> i64 {
+    let mut s: i64 = 0;
+    for y in 0..H { for x in 0..W { s += g.cells[y][x] as i64; } }
+    s
+}
+fn collatz(mut n: u64) -> u32 {
+    let mut steps: u32 = 0;
+    while n != 1 {
+        if n % 2 == 0 { n = n / 2; } else { n = 3 * n + 1; }
+        steps += 1;
+    }
+    steps
+}
+fn fact(n: u32) -> u64 { if n <= 1 { 1 } else { (n as u64) *% fact(n - 1) } }
+fn pick(flag: bool, a: [i32; 2], b: [i32; 2]) -> [i32; 2] { if flag { a } else { b } }
+
+fn main() {
+    let p = addp(mk(1, 2), mk(10, 20));
+    println(p.x, " ", p.y);
+    let a = [5, 6, 7, 8, 9, 10];
+    println(unwrap_or(find(&a, 8), 0 as int<0,5>), " ", unwrap_or(find(&a, 99), 5));
+    println(sum_arr([1, 2, 3, 4]));
+    let g = Grid { cells: [[1, 2, 3], [4, 5, 6]] };
+    println(gsum(&g));
+    println(collatz(27));
+    println(fact(20));
+    let q = pick(false, [1, 2], [3, 4]);
+    println(q[0], q[1]);
+    let mut i = 0;
+    let mut acc = 0;
+    loop {
+        i += 1;
+        if i > 10 { break; }
+        if i % 2 == 0 { continue; }
+        acc += i;
+    }
+    println("odd sum ", acc);
+    let mut f = 0.0;
+    for k in 1..=10 { f = f + 1.0 / (k as f64); }
+    println(f);
+    let b: u8 = 200;
+    println(b as i32 + 100, " ", (b +% 100) as i32);
+    println(min(3, 9), " ", max(-4, 2), " ", sqrt(2.0));
+    // рантайм-проверка: индекс не доказан → trap с кодом 101
+    let idx = acc * 100;
+    println(a[idx]);
+    println("unreachable");
+}

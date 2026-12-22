@@ -1,0 +1,7 @@
+pub fn clamp100(x: int<0, 1000>) -> int<0, 100> {
+    if x > 100 { 100 } else { x }
+}
+
+pub mod math {
+    pub fn cube(n: int<-1000, 1000>) -> i64 { (n * n * n) as i64 }
+}

@@ -1,0 +1,2 @@
+fn bump(x: &mut i32) { *x += 1; }
+fn main() { let mut c: i32 = 0; par for i in 0..10 { bump(&mut c); } }

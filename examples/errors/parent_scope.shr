@@ -1,0 +1,10 @@
+// Модуль не видит имена корня без `use` или `crate::`.
+fn rate() -> i32 { 7 }
+
+mod shop {
+    pub fn price(n: i32) -> i32 { n * rate() }
+}
+
+fn main() {
+    println(shop::price(3));
+}

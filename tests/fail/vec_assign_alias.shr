@@ -1,0 +1,9 @@
+fn grow(v: &mut Vec<i32>) -> i32 {
+    push(v, 1);
+    7
+}
+
+fn main() {
+    let mut v: Vec<i32> = Vec::with_len(2, 0);
+    v[0] = grow(&mut v);
+}

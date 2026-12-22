@@ -1,0 +1,13 @@
+@fast
+fn dot(a: &[f64], b: &[f64]) -> f64 {
+    assert(len(a) == len(b));
+    let mut s = 0.0;
+    for i in 0..len(a) { s = s + a[i] * b[i]; }
+    s
+}
+fn main() {
+    let x = [1.0, 2.0, 3.0]; let y = [4.0, 5.0, 6.0];
+    println(dot(&x, &y));
+    let z = [1.0, 2.0];
+    println(dot(&x, &z));
+}

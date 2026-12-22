@@ -1,0 +1,8 @@
+[bank::secret()] function `bank::secret` is private ── examples/errors/private_item.shr:8:13 
+
+   8  │     println(bank::secret());
+      │             ──────────────
+      │             ╰── private function of module `bank`
+
+  fix  declare it as `pub fn secret` inside `bank`
+

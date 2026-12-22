@@ -1,0 +1,11 @@
+[len(v)] use of moved value `v` ───── examples/errors/use_after_move.shr:5:13 
+
+   4  │     let w = v;
+      │             ─
+      │             ╰── value moved here
+   5  │     println(len(v));
+      │             ──────
+      │             ╰── `v` used here after being moved
+
+  help Vec is not Copy; lend it with `&v` / `&mut v` instead of moving it
+

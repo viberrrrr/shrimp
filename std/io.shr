@@ -1,0 +1,87 @@
+// std::io — ввод и вывод через libc. Вывод в stdout — встроенные `print`/`println`; для байтов
+// (`&[u8]`, `Vec<u8>`) они печатают текст как есть.
+//
+// Пути — срезы байтов без завершающего нуля (ноль добавляется здесь).
+
+extern fn getchar() -> i32;
+extern fn fopen(path: &[u8], mode: &[u8]) -> i64;
+extern fn fgetc(f: i64) -> i32;
+extern fn fwrite(buf: &[u8], size: u64, n: u64, f: i64) -> u64;
+extern fn fclose(f: i64) -> i32;
+
+// Весь stdin до конца потока.
+pub fn read_stdin() -> Vec<u8> {
+    let mut v: Vec<u8> = Vec::new();
+    loop {
+        let c = getchar();
+        if c < 0 { break; }
+        push(&mut v, c as u8);
+    }
+    v
+}
+
+// Одна строка stdin без перевода строки дописывается в `out`. `false` — конец ввода и ничего не прочитано.
+pub fn read_line(out: &mut Vec<u8>) -> bool {
+    let mut got = false;
+    loop {
+        let c = getchar();
+        if c < 0 { return got; }
+        got = true;
+        if c == 10 { return true; }
+        push(out, c as u8);
+    }
+    got
+}
+
+fn cpath(path: &[u8]) -> Vec<u8> {
+    let mut z: Vec<u8> = Vec::new();
+    for i in 0..len(path) {
+        push(&mut z, path[i]);
+    }
+    push(&mut z, 0);
+    z
+}
+
+// Дописывает содержимое файла в `out`. `false`, если файл не открылся.
+pub fn read_file(path: &[u8], out: &mut Vec<u8>) -> bool {
+    let z = cpath(path);
+    let f = fopen(&z[0..len(z)], "rb");
+    if f == 0 { return false; }
+    loop {
+        let c = fgetc(f);
+        if c < 0 { break; }
+        push(out, c as u8);
+    }
+    fclose(f);
+    true
+}
+
+// Создаёт или перезаписывает файл.
+pub fn write_file(path: &[u8], data: &[u8]) -> bool {
+    let z = cpath(path);
+    let f = fopen(&z[0..len(z)], "wb");
+    if f == 0 { return false; }
+    let n: u64 = len(data) as u64;
+    let w = fwrite(data, 1, n, f);
+    fclose(f);
+    w == n
+}
+
+// Дописывает в конец файла.
+pub fn append_file(path: &[u8], data: &[u8]) -> bool {
+    let z = cpath(path);
+    let f = fopen(&z[0..len(z)], "ab");
+    if f == 0 { return false; }
+    let n: u64 = len(data) as u64;
+    let w = fwrite(data, 1, n, f);
+    fclose(f);
+    w == n
+}
+
+pub fn file_exists(path: &[u8]) -> bool {
+    let z = cpath(path);
+    let f = fopen(&z[0..len(z)], "rb");
+    if f == 0 { return false; }
+    fclose(f);
+    true
+}

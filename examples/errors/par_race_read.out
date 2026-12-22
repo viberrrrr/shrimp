@@ -1,0 +1,8 @@
+[a[i - 1]] `a[…]` is read with another index while the loop writes `a[i]` ── examples/errors/par_race_read.shr:5:16 
+
+   5  │         a[i] = a[i - 1] + 1;
+      │                ────────
+      │                ╰── this may observe another iteration's write
+
+  help read it only as `a[i]` (or `len(a)`), or copy it to another array before the loop
+

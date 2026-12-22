@@ -1,0 +1,8 @@
+// Значение не удовлетворяет предикату уточнённого типа.
+type Port = u16 where self >= 1;
+
+const BROKEN: Port = 0;
+
+fn main() {
+    println(BROKEN);
+}

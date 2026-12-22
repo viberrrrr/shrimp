@@ -1,0 +1,13 @@
+// match не покрывает все варианты enum.
+enum Light { Red, Yellow, Green }
+
+fn wait(l: Light) -> u32 {
+    match l {
+        Light::Red => 30,
+        Light::Green => 0,
+    }
+}
+
+fn main() {
+    println(wait(Light::Red));
+}

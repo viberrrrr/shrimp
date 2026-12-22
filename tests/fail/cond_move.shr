@@ -1,0 +1,2 @@
+fn eat(v: Vec<i32>) {}
+fn main() { let v = Vec::with_len(3, 1); let c = 1 < 2; if c { eat(v); } println(len(v)); }

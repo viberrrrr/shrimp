@@ -1,0 +1,8 @@
+span(3, 10) = 7
+span(a, a + 5) = 5
+span(n, 20) = 13
+next(41) = 42
+first = 7
+clamp: 0 2 3
+pick(3) = 2
+pick(7) = 

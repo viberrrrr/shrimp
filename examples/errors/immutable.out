@@ -1,0 +1,8 @@
+[count] cannot assign to an immutable place ── examples/errors/immutable.shr:4:5 
+
+   4  │     count = count + 1;
+      │     ─────
+      │     ╰── this place is not mutable
+
+  fix  declare the variable with `let mut`
+

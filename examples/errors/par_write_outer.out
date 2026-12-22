@@ -1,0 +1,8 @@
+[total] cannot assign to `total` inside `par for`: iterations run at the same time ── examples/errors/par_write_outer.shr:5:9 
+
+   5  │         total += i;
+      │         ─────
+      │         ╰── written from every iteration
+
+  help write an array element indexed by the loop variable (`out[i]`), or accumulate in a variable declared inside the loop body
+

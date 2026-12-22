@@ -1,0 +1,2 @@
+mod a { pub fn f() -> i32 { 1 } }
+fn main() { println(a::g()); }

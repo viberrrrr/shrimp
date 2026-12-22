@@ -1,0 +1,49 @@
+// контракты: where на функциях и на типах
+type Port = u16 where self >= 1;
+type Pct = int<0, 1000> where self <= 100 && self != 0;
+
+// предусловие связывает два аргумента
+fn span(lo: i32, hi: i32) -> i64 where lo < hi {
+    (hi - lo) as i64
+}
+
+// предусловие сужает диапазон параметра: x * x не переполнится без проверки
+fn square(x: i32) -> i64 where x > 0 && x < 1000 {
+    let m = x;
+    (m * m) as i64
+}
+
+// постусловие с именованным результатом
+fn bump(x: int<0, 100>) -> r: int<0, 200> where r > x {
+    x + 1
+}
+
+// постусловие, которое компилятор доказать не может: проверка при выполнении
+fn clampy(x: int<0, 1000>) -> r: int<0, 1000> where r <= 100 {
+    if x > 100 { 100 } else { x }
+}
+
+// аргумент неизвестен: предусловие проверяется при выполнении
+fn pick(v: int<0, 10>) -> i64 { span(v, 5) }
+
+fn avg(n: Port) -> u32 { 1000 / n }
+
+fn main() {
+    let a = 3;
+    let b = 10;
+    println(span(a, b));                 // доказано константами
+    println(span(a, a + 5));             // доказано отношением a < a + 5
+    let n: int<0, 50> = 7;
+    if n < 20 {
+        println(span(n, 20));            // доказано условием n < 20
+    }
+    println(square(31));
+    let q = bump(41);
+    println(q, " ", clampy(500), " ", clampy(7));
+    let p: Port = 8080;
+    let pct: Pct = 50;
+    println(avg(p), " ", pct);
+    println(pick(3));
+    println(pick(7));                    // нарушение: ловушка, код 101
+    println("unreachable");
+}

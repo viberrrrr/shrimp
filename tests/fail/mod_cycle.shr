@@ -1,0 +1,3 @@
+mod a { pub use super::b::x; }
+mod b { pub use super::a::x; }
+fn main() {}

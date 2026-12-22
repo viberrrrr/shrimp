@@ -1,0 +1,49 @@
+use std::bytes::*;
+
+fn main() {
+    let mut a: [u8; 5] = [104, 101, 108, 108, 111];   // hello
+    let mut b: [u8; 5] = [104, 101, 108, 108, 111];
+    println(eq(&a, &b), " ", eq(&a[0..4], &b));
+    println(starts_with(&a, &b[0..2]), " ", ends_with(&a, &b[3..5]), " ", starts_with(&a[0..1], &b));
+    println(find(&a, &b[2..4]), " ", find(&a, &b[0..1]), " ", find_byte(&a, 108, 3), " ", find_byte(&a, 122, 0));
+    println(count_byte(&a, 108));
+    to_upper_all(&mut a);
+    println(&a);
+    to_lower_all(&mut a);
+    println(&a);
+    println(is_digit(48), is_alpha(48), is_alnum(95), is_space(32), to_upper(97), to_lower(65));
+
+    let mut sp: [u8; 7] = [32, 32, 104, 105, 9, 32, 32];
+    let s = trim_start(&sp);
+    let e = trim_end(&sp);
+    println(s, " ", e, " [", &sp[s..e], "]");
+    let t: [u8; 9] = [97, 44, 44, 98, 99, 44, 100, 101, 102];  // a,,bc,def
+    let mut p: i64 = next_word(&t, 44, 0);
+    while p >= 0 {
+        let mut q = find_byte(&t, 44, p);
+        if q < 0 { q = 9; }
+        println("word [", &t[p..q], "]");
+        p = next_word(&t, 44, q);
+    }
+
+    let n1: [u8; 3] = [45, 52, 50];
+    let r1 = parse_i64(&n1);
+    println(r1.ok, " ", r1.value);
+    let n2: [u8; 19] = [57, 50, 50, 51, 51, 55, 50, 48, 51, 54, 56, 53, 52, 55, 55, 53, 56, 48, 55];
+    let r2 = parse_i64(&n2);
+    println(r2.ok, " ", r2.value);
+    let n3: [u8; 19] = [57, 50, 50, 51, 51, 55, 50, 48, 51, 54, 56, 53, 52, 55, 55, 53, 56, 48, 56];
+    println(parse_i64(&n3).ok, " ", parse_i64(&n1[0..1]).ok, " ", parse_i64(&n1[1..1]).ok, " ", parse_i64(&a).ok);
+
+    let mut out: Vec<u8> = Vec::new();
+    push_bytes(&mut out, &a);
+    push(&mut out, 61);
+    push_i64(&mut out, -9223372036854775807 - 1);
+    push(&mut out, 32);
+    push_i64(&mut out, 0);
+    push(&mut out, 32);
+    push_u64(&mut out, 18446744073709551615);
+    push(&mut out, 32);
+    push_hex(&mut out, 48879);
+    println(&out);
+}

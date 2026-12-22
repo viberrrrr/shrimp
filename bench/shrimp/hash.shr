@@ -1,0 +1,22 @@
+static mut T: [u32; 1024];
+
+fn run(n: u64, t: &[u32; 1024]) -> u64 {
+    let mut x: u64 = 88172645463325252;
+    let mut acc: u64 = 0;
+    for _i in 0..n {
+        x = x ^ (x *% 8192);
+        x = x ^ (x >> 7);
+        x = x ^ (x *% 131072);
+        acc +%= t[x & 1023] as u64;
+    }
+    acc
+}
+
+fn main() {
+    for i in 0..1024 { T[i] = (i as u32) *% 2654435761; }
+    let t0 = clock_ns();
+    let r = run(400000000, &T);
+    let t1 = clock_ns();
+    println("acc ", r);
+    println("ms ", (t1 -% t0) / 1000000);
+}

@@ -1,0 +1,72 @@
+// Куча и срезы: Vec<T>, &[T], &mut [T], владение и устранение проверок границ.
+
+// Срез: `for i in 0..len(s)` доказывает i < len(s), проверки границ нет.
+fn sum(s: &[i64]) -> i64 {
+    let mut t: i64 = 0;
+    for i in 0..len(s) {
+        t += s[i];
+    }
+    t
+}
+
+fn fill(s: &mut [i32], base: i32) {
+    for i in 0..len(s) {
+        s[i] = base + (i as i32);
+    }
+}
+
+// Условие `i < len(s)` тоже доказывает индекс.
+fn get_or(s: &[i32], i: u32, default: i32) -> i32 {
+    if i < len(s) { s[i] } else { default }
+}
+
+// Равенство длин делает обе индексации безопасными.
+fn dot(a: &[i64], b: &[i64]) -> i64 {
+    assert(len(a) == len(b));
+    let mut t: i64 = 0;
+    for i in 0..len(a) {
+        t += a[i] * b[i];
+    }
+    t
+}
+
+// Vec возвращается из функции: владение переходит вызывающему.
+fn squares(n: u32) -> Vec<i64> {
+    let mut v: Vec<i64> = Vec::new();
+    for i in 0..n {
+        push(&mut v, (i * i) as i64);
+    }
+    v
+}
+
+// Передача по значению перемещает Vec; освобождает его callee.
+fn consume(v: Vec<i64>) -> i64 {
+    sum(&v)
+}
+
+fn main() {
+    let sq = squares(10);
+    println("len = ", len(sq), ", sum = ", sum(&sq), ", middle = ", sum(&sq[3..6]));
+
+    let mut buf: [i32; 6] = [0; 6];
+    fill(&mut buf, 100);
+    println("buf[0] = ", buf[0], ", buf[5] = ", buf[5]);
+    println("get_or: ", get_or(&buf, 2, -1), " ", get_or(&buf, 9, -1));
+
+    let a = [1, 2, 3, 4];
+    let b = [10, 20, 30, 40];
+    let a64: [i64; 4] = [1, 2, 3, 4];
+    let b64: [i64; 4] = [10, 20, 30, 40];
+    println("dot = ", dot(&a64, &b64), " (", a[0] + b[0], ")");
+
+    let total = consume(sq);                // sq перемещён
+    println("consumed: ", total);
+
+    // Vec освобождается автоматически; 100000 выделений по 8 КБ не копят память.
+    let mut acc: i64 = 0;
+    for r in 0..100000 {
+        let t = Vec::with_len(1000, r as i64);
+        acc += t[999];
+    }
+    println("acc = ", acc);
+}

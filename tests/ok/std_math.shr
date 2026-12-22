@@ -1,0 +1,17 @@
+use std::math::{abs, sign, clamp, gcd, lcm, ipow, isqrt, is_prime, factorial, popcount, fmin, fmax, fclamp, lerp, radians, PI};
+
+fn main() {
+    println(abs(-5), " ", abs(7), " ", abs(-9223372036854775807 - 1));
+    println(sign(-9), " ", sign(0), " ", sign(33));
+    println(clamp(15, 0, 10), " ", clamp(-3, 0, 10), " ", clamp(4, 0, 10));
+    println(gcd(12, 18), " ", gcd(17, 5), " ", gcd(0, 9), " ", lcm(4, 6), " ", lcm(0, 6));
+    println(ipow(3, 4), " ", ipow(-2, 11), " ", ipow(7, 0));
+    println(isqrt(0), " ", isqrt(1), " ", isqrt(99), " ", isqrt(100), " ", isqrt(18446744073709551615));
+    let mut primes = 0;
+    for n in 0..100 { if is_prime(n) { primes = primes + 1; } }
+    println(primes, " ", is_prime(1000003));
+    println(factorial(0), " ", factorial(10), " ", factorial(20));
+    println(popcount(0), " ", popcount(255), " ", popcount(18446744073709551615));
+    println(fmin(1.5, 2.5), " ", fmax(1.5, 2.5), " ", fclamp(9.0, 0.0, 1.0), " ", lerp(10.0, 20.0, 0.25));
+    println(std::math::sin(radians(90.0)), " ", std::math::pow(2.0, 10.0), " ", std::math::atan2(1.0, 1.0) * 4.0 - PI);
+}

@@ -1,0 +1,12 @@
+[0] 0 is not a Port ─────────── examples/errors/refinement_violation.shr:4:22 
+
+   2  │ type Port = u16 where self >= 1;
+      │                       ─────────
+      │                       ╰── `Port` requires this
+      ⋮
+   4  │ const BROKEN: Port = 0;
+      │                      ─
+      │                      ╰── value `0` violates the predicate of `Port`
+
+  fix  at least 1
+

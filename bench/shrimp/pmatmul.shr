@@ -1,0 +1,47 @@
+// матричное умножение 512x512: серийная и параллельная версии
+const N: int = 512;
+static mut A: [[f64; N]; N];
+static mut B: [[f64; N]; N];
+static mut C: [[f64; N]; N];
+
+fn serial(a: &[[f64; N]; N], b: &[[f64; N]; N], c: &mut [[f64; N]; N]) {
+    for i in 0..N {
+        for k in 0..N {
+            let aik = a[i][k];
+            for j in 0..N {
+                c[i][j] = c[i][j] + aik * b[k][j];
+            }
+        }
+    }
+}
+
+fn parallel(a: &[[f64; N]; N], b: &[[f64; N]; N], c: &mut [[f64; N]; N]) {
+    par for i in 0..N {
+        for k in 0..N {
+            let aik = a[i][k];
+            for j in 0..N {
+                c[i][j] = c[i][j] + aik * b[k][j];
+            }
+        }
+    }
+}
+
+fn main() {
+    for i in 0..N {
+        for j in 0..N {
+            A[i][j] = ((i + j) % 10) as f64 * 0.1;
+            B[i][j] = ((i * j) % 10) as f64 * 0.1;
+        }
+    }
+    let t0 = clock_ns();
+    for _r in 0..5 { serial(&A, &B, &mut C); }
+    let t1 = clock_ns();
+    println("serial   checksum ", C[17][33] + C[200][100]);
+    println("serial   ms ", (t1 -% t0) / 1000000);
+    for i in 0..N { for j in 0..N { C[i][j] = 0.0; } }
+    let t2 = clock_ns();
+    for _r in 0..5 { parallel(&A, &B, &mut C); }
+    let t3 = clock_ns();
+    println("parallel checksum ", C[17][33] + C[200][100]);
+    println("parallel ms ", (t3 -% t2) / 1000000);
+}

@@ -1,0 +1,12 @@
+[span(a, a - 1)] precondition of `span` is never satisfied here: `lo < hi` ── examples/errors/precondition.shr:8:13 
+
+   2  │ fn span(lo: i32, hi: i32) -> i32 where lo < hi {
+      │                                        ──
+      │                                        ╰── required by `span`
+      ⋮
+   8  │     println(span(a, a - 1));
+      │             ──────────────
+      │             ╰── this call always violates `a < a - 1`
+
+  help change the argument, or relax the `where` clause
+

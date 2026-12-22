@@ -1,0 +1,8 @@
+// Итерации par for идут одновременно: накапливать в общую переменную нельзя.
+fn main() {
+    let mut total: i64 = 0;
+    par for i in 0..100 {
+        total += i;
+    }
+    println(total);
+}

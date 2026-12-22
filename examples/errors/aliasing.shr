@@ -1,0 +1,9 @@
+// Одновременно &mut и ещё одна ссылка на то же значение.
+fn add(dst: &mut i32, src: &i32) {
+    *dst += *src;
+}
+
+fn main() {
+    let mut x: i32 = 1;
+    add(&mut x, &x);
+}

@@ -1,0 +1,2 @@
+fn bad(x: int<0, 10>) -> r: int<0, 10> where r > x { x }
+fn main() { println(bad(1)); }

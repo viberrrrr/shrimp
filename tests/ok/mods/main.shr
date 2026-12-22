@@ -1,0 +1,62 @@
+// модули: вложенность, pub, use, super, glob, файловые модули
+mod geo {
+    pub struct Point { pub x: i32, pub y: i32 }
+
+    pub enum Shape { Dot, Seg(i32), Box(i32, i32) }
+
+    pub const ORIGIN_X: i32 = 0;
+
+    pub fn dist2(a: Point, b: Point) -> i64 {
+        let dx = a.x - b.x;
+        let dy = a.y - b.y;
+        (dx * dx + dy * dy) as i64
+    }
+
+    pub fn area(s: Shape) -> i32 {
+        match s {
+            Shape::Dot => 0,
+            Shape::Seg(_) => 0,
+            Shape::Box(w, h) => w * h,
+        }
+    }
+
+    pub mod ops {
+        use super::Point;                      // приватный импорт родителя
+        pub fn shift(p: Point, d: i32) -> Point { Point { x: p.x + d, y: p.y + d } }
+        pub fn twice(n: i32) -> i32 { helper(n) + helper(n) }
+        fn helper(n: i32) -> i32 { n }         // приватная: видна только внутри ops
+        pub fn origin_x() -> i32 { super::ORIGIN_X }
+    }
+
+    pub use self::ops::shift;                  // реэкспорт: geo::shift
+}
+
+mod util;                                      // util.shr рядом с этим файлом
+
+use geo::Point;
+use geo::ops::{twice, origin_x as ox};
+use util::*;
+
+fn fib(n: int<0, 90>) -> u64 {
+    let mut a: u64 = 0;
+    let mut b: u64 = 1;
+    for _i in 0..n { let t = a +% b; a = b; b = t; }
+    a
+}
+
+fn main() {
+    let p = Point { x: 3, y: 4 };
+    let q = geo::Point { x: 0, y: 0 };
+    println("dist2 = ", geo::dist2(p, q));
+    let s = geo::shift(Point { x: 1, y: 1 }, 10);
+    println("shifted = ", s.x, " ", s.y);
+    println("twice = ", twice(21), " ", ox());
+    println("area = ", geo::area(geo::Shape::Box(3, 4)), " ", geo::area(geo::Shape::Dot));
+    println("util = ", clamp100(250), " ", math::cube(3), " ", fib(30));
+    let sh = geo::Shape::Seg(5);
+    match sh {
+        geo::Shape::Seg(n) => println("seg ", n),
+        geo::Shape::Dot => println("dot"),
+        _ => println("other"),
+    }
+}

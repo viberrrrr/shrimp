@@ -1,0 +1,11 @@
+# сборка и временные файлы
+out/
+shrimpc/target/
+*.build/
+*.exe
+*.pdb
+# скачанный raylib (его качает пользователь, см. examples/asteroids/run.bat)
+third_party/
+# самохост в репозиторий не входит
+selfhost/
+test.shr

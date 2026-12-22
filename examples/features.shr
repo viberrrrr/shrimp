@@ -1,0 +1,87 @@
+const N: int = 8;
+
+struct Vec2 { x: f64, y: f64 }
+struct Pair<T, U> { a: T, b: U }
+
+enum Shape {
+    Circle(f64),
+    Rect(f64, f64),
+    Empty,
+}
+
+type Digit = int<0, 9>;
+
+// const-generic функция: i доказано < N, проверки границ нет
+fn sum<const M: int>(a: &[i32; M]) -> i64 {
+    let mut s: i64 = 0;
+    for i in 0..M {
+        s += a[i] as i64;
+    }
+    s
+}
+
+// рефайнмент в сигнатуре: вызывающий обязан доказать 0 <= i < M
+fn get<const M: int>(a: &[i32; M], i: int<0, M - 1>) -> i32 {
+    a[i]
+}
+
+fn area(s: Shape) -> f64 {
+    match s {
+        Shape::Circle(r) => 3.14159 * r * r,
+        Shape::Rect(w, h) => w * h,
+        Shape::Empty => 0.0,
+    }
+}
+
+fn swap<T>(a: &mut T, b: &mut T) {
+    let t = *a;
+    *a = *b;
+    *b = t;
+}
+
+fn first<T, U>(p: Pair<T, U>) -> T { p.a }
+
+fn classify(d: Digit) -> i32 {
+    match d {
+        0 => 100,
+        1..=4 => 200,
+        _ => 300,
+    }
+}
+
+fn clamp_idx(x: i32) -> int<0, 7> {
+    if x < 0 { return 0; }
+    if x > 7 { return 7; }
+    x   // тип сужен до [0, 7] потоково
+}
+
+fn main() {
+    let mut a = [1, 2, 3, 4, 5, 6, 7, 8];
+    println("sum = ", sum(&a));
+    println("get = ", get(&a, 3));
+
+    // сужение: после проверки индекс доказан
+    let k = 5;
+    if k < N { println("a[k] = ", a[k]); }
+
+    let mut x = 10;
+    let mut y = 20;
+    swap(&mut x, &mut y);
+    println("swap: ", x, " ", y);
+
+    println("circle ", area(Shape::Circle(2.0)));
+    println("rect ", area(Shape::Rect(3.0, 4.5)));
+    println("empty ", area(Shape::Empty));
+
+    let p = Pair { a: 7, b: 2.5 };
+    println("first = ", first(p));
+
+    println("classify: ", classify(0), " ", classify(3), " ", classify(9));
+    println("clamp: ", get(&a, clamp_idx(100)), " ", get(&a, clamp_idx(-5)));
+
+    let v = Vec2 { x: 1.5, y: 2.5 };
+    println("v = ", v.x + v.y);
+
+    a[2] = 100;
+    println("after write: ", sum(&a));
+}

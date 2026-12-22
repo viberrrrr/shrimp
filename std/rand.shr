@@ -1,0 +1,54 @@
+// std::rand — быстрый детерминированный генератор (xorshift64*). Не для криптографии.
+//
+//     let mut r = seed(42);
+//     let dice = range(&mut r, 1, 6);
+
+pub struct Rng { s: u64 }
+
+pub fn seed(x: u64) -> Rng {
+    if x == 0 { Rng { s: 11400714819323198485 } } else { Rng { s: x } }
+}
+
+pub fn next(r: &mut Rng) -> u64 {
+    let mut x: u64 = r.s;
+    x = x ^ (x / 4096);          // x ^= x >> 12
+    x = x ^ (x *% 33554432);     // x ^= x << 25
+    x = x ^ (x / 134217728);     // x ^= x >> 27
+    r.s = x;
+    x *% 2685821657736338717
+}
+
+// Число в [0, n).
+pub fn below(r: &mut Rng, n: u64) -> u64 {
+    assert(n > 0);
+    next(r) % n
+}
+
+// Число в [lo, hi].
+pub fn range(r: &mut Rng, lo: i64, hi: i64) -> i64 {
+    assert(lo <= hi);
+    let span: u64 = (hi as u64) -% (lo as u64);
+    if span == 18446744073709551615 { return next(r) as i64; }
+    let k: u64 = next(r) % (span + 1);
+    ((lo as u64) +% k) as i64
+}
+
+// Вещественное в [0, 1).
+pub fn unit(r: &mut Rng) -> f64 {
+    let v: u64 = next(r) / 2048;
+    (v as f64) / 9007199254740992.0
+}
+
+pub fn coin(r: &mut Rng) -> bool { next(r) / 4611686018427387904 % 2 == 1 }
+
+// Перемешивание Фишера — Йетса.
+pub fn shuffle<T>(r: &mut Rng, a: &mut [T]) {
+    let mut i = len(a);
+    while i > 1 {
+        let j: i64 = below(r, i as u64) as i64;
+        i = i - 1;
+        let t = a[i];
+        a[i] = a[j];
+        a[j] = t;
+    }
+}

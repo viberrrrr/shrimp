@@ -1,0 +1,64 @@
+// std::hash — хеши и таблица «целое -> целое» с открытой адресацией.
+//
+// Памяти у таблицы нет: три массива одинаковой ненулевой длины даёт вызывающий (иначе остановка с кодом 4).
+//
+//     let mut keys: Vec<i64> = Vec::with_len(64, 0);
+//     let mut vals: Vec<i64> = Vec::with_len(64, 0);
+//     let mut used: Vec<u8>  = Vec::with_len(64, 0);
+//     put(&mut keys[0..64], &mut vals[0..64], &mut used[0..64], 7, 49);
+
+// FNV-1a от байтов.
+pub fn fnv1a(s: &[u8]) -> u64 {
+    let mut h: u64 = 14695981039346656037;
+    for i in 0..len(s) {
+        h = (h ^ (s[i] as u64)) *% 1099511628211;
+    }
+    h
+}
+
+// Перемешивание 64-битного числа (splitmix64).
+pub fn mix(x: u64) -> u64 {
+    let mut z: u64 = x +% 11400714819323198485;
+    z = (z ^ (z / 1073741824)) *% 13787848793156543929;
+    z = (z ^ (z / 134217728)) *% 10723151780598845931;
+    z ^ (z / 2147483648)
+}
+
+pub struct Found { ok: bool, value: i64 }
+
+// Кладёт пару; `false`, если таблица заполнена. Повторный ключ перезаписывается.
+pub fn put(keys: &mut [i64], vals: &mut [i64], used: &mut [u8], k: i64, v: i64) -> bool {
+    assert(len(keys) == len(vals) && len(keys) == len(used) && len(keys) > 0);
+    let cap: u64 = len(keys) as u64;
+    let start: i64 = (mix(k as u64) % cap) as i64;
+    let n = len(keys);
+    for step in 0..n {
+        let mut i: i64 = start + step;
+        if i >= n { i = i - n; }
+        if used[i] == 0 {
+            used[i] = 1;
+            keys[i] = k;
+            vals[i] = v;
+            return true;
+        }
+        if keys[i] == k {
+            vals[i] = v;
+            return true;
+        }
+    }
+    false
+}
+
+pub fn get(keys: &[i64], vals: &[i64], used: &[u8], k: i64) -> Found {
+    assert(len(keys) == len(vals) && len(keys) == len(used) && len(keys) > 0);
+    let cap: u64 = len(keys) as u64;
+    let start: i64 = (mix(k as u64) % cap) as i64;
+    let n = len(keys);
+    for step in 0..n {
+        let mut i: i64 = start + step;
+        if i >= n { i = i - n; }
+        if used[i] == 0 { return Found { ok: false, value: 0 }; }
+        if keys[i] == k { return Found { ok: true, value: vals[i] }; }
+    }
+    Found { ok: false, value: 0 }
+}

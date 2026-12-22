@@ -1,0 +1,311 @@
+// Asteroids на Shrimp + raylib + libc.
+//
+// Управление: ← → (или A D) — поворот, ↑ (или W) — тяга, пробел — огонь, Enter — заново после конца игры.
+//
+// Сборка и запуск: см. `examples/asteroids/run.bat` (нужны raylib.dll и raylibdll.lib).
+
+mod raylib;
+mod libc;
+use raylib::*;
+use libc::*;
+
+const W: i32 = 800;
+const H: i32 = 600;
+const WF: f64 = 800.0;
+const HF: f64 = 600.0;
+const TAU: f64 = 6.283185307179586;
+
+const MA: int = 32; // максимум астероидов
+const MB: int = 12; // максимум пуль
+const SV: int = 8;  // вершин в контуре астероида
+
+struct Game {
+    // корабль
+    px: f64, py: f64, pvx: f64, pvy: f64, pa: f64,
+    thrust: i32,
+    cool: i32,   // перезарядка
+    inv: i32,    // кадров неуязвимости
+    // партия
+    lives: i32, score: i32, wave: i32, over: i32,
+    // астероиды (радиус 0 — слот свободен)
+    ax: [f64; MA], ay: [f64; MA], avx: [f64; MA], avy: [f64; MA], ar: [f64; MA],
+    shp: [f64; MA * SV],   // множители радиуса вершин
+    // пули (life 0 — слот свободен)
+    bx: [f64; MB], by: [f64; MB], bvx: [f64; MB], bvy: [f64; MB], bl: [i32; MB],
+}
+
+fn new_game() -> Game {
+    Game {
+        px: 400.0, py: 300.0, pvx: 0.0, pvy: 0.0, pa: 0.0, thrust: 0, cool: 0, inv: 0,
+        lives: 3, score: 0, wave: 1, over: 0,
+        ax: [0.0; MA], ay: [0.0; MA], avx: [0.0; MA], avy: [0.0; MA], ar: [0.0; MA],
+        shp: [1.0; MA * SV],
+        bx: [0.0; MB], by: [0.0; MB], bvx: [0.0; MB], bvy: [0.0; MB], bl: [0; MB],
+    }
+}
+
+fn rnd() -> f64 { (rand() as f64) / 32768.0 }
+
+fn wrap(v: f64, m: f64) -> f64 {
+    if v < 0.0 { v + m } else if v >= m { v - m } else { v }
+}
+
+// ---------- логика ----------
+
+fn spawn(g: &mut Game, x: f64, y: f64, r: f64, speed: f64) {
+    for i in 0..MA {
+        if g.ar[i] == 0.0 {
+            let a = rnd() * TAU;
+            g.ax[i] = x;
+            g.ay[i] = y;
+            g.avx[i] = sin(a) * speed;
+            g.avy[i] = cos(a) * speed;
+            g.ar[i] = r;
+            for k in 0..SV {
+                g.shp[i * SV + k] = 0.72 + rnd() * 0.5;
+            }
+            return;
+        }
+    }
+}
+
+fn start_wave(g: &mut Game) {
+    let n = min(2 + g.wave, 8);
+    let speed = 0.7 + 0.12 * (min(g.wave, 10) as f64);
+    for j in 0..n {
+        let side = rnd();
+        if side < 0.5 {
+            spawn(g, 0.0, rnd() * HF, 40.0, speed + rnd());
+        } else {
+            spawn(g, rnd() * WF, 0.0, 40.0, speed + rnd());
+        }
+    }
+}
+
+fn reset(g: &mut Game) {
+    g.px = 400.0; g.py = 300.0; g.pvx = 0.0; g.pvy = 0.0; g.pa = 0.0;
+    g.thrust = 0; g.cool = 0; g.inv = 120;
+    g.lives = 3; g.score = 0; g.wave = 1; g.over = 0;
+    for i in 0..MA { g.ar[i] = 0.0; }
+    for b in 0..MB { g.bl[b] = 0; }
+    start_wave(g);
+}
+
+// Попадание в астероид: он делится на два поменьше, за каждый размер свои очки.
+fn hit_asteroid(g: &mut Game, i: int<0, MA - 1>) {
+    let r = g.ar[i];
+    let x = g.ax[i];
+    let y = g.ay[i];
+    g.ar[i] = 0.0;
+    if r > 30.0 {
+        g.score += 20;
+        spawn(g, x, y, 22.0, 1.3 + rnd());
+        spawn(g, x, y, 22.0, 1.3 + rnd());
+    } else if r > 15.0 {
+        g.score += 50;
+        spawn(g, x, y, 11.0, 1.8 + rnd());
+        spawn(g, x, y, 11.0, 1.8 + rnd());
+    } else {
+        g.score += 100;
+    }
+}
+
+fn update(g: &mut Game) {
+    if g.over == 1 {
+        if IsKeyPressed(KEY_ENTER) != 0 { reset(g); }
+        return;
+    }
+
+    // ввод
+    if IsKeyDown(KEY_LEFT) != 0 || IsKeyDown(KEY_A) != 0 { g.pa -= 0.07; }
+    if IsKeyDown(KEY_RIGHT) != 0 || IsKeyDown(KEY_D) != 0 { g.pa += 0.07; }
+    g.thrust = 0;
+    if IsKeyDown(KEY_UP) != 0 || IsKeyDown(KEY_W) != 0 {
+        g.pvx += sin(g.pa) * 0.13;
+        g.pvy -= cos(g.pa) * 0.13;
+        g.thrust = 1;
+    }
+
+    // корабль
+    g.pvx *= 0.992;
+    g.pvy *= 0.992;
+    g.px = wrap(g.px + g.pvx, WF);
+    g.py = wrap(g.py + g.pvy, HF);
+    if g.inv > 0 { g.inv -= 1; }
+    if g.cool > 0 { g.cool -= 1; }
+
+    // выстрел
+    if IsKeyDown(KEY_SPACE) != 0 && g.cool == 0 {
+        for b in 0..MB {
+            if g.bl[b] == 0 {
+                g.bx[b] = g.px + sin(g.pa) * 18.0;
+                g.by[b] = g.py - cos(g.pa) * 18.0;
+                g.bvx[b] = g.pvx + sin(g.pa) * 8.0;
+                g.bvy[b] = g.pvy - cos(g.pa) * 8.0;
+                g.bl[b] = 55;
+                g.cool = 12;
+                break;
+            }
+        }
+    }
+
+    // пули и астероиды летят
+    for b in 0..MB {
+        if g.bl[b] > 0 {
+            g.bx[b] = wrap(g.bx[b] + g.bvx[b], WF);
+            g.by[b] = wrap(g.by[b] + g.bvy[b], HF);
+            g.bl[b] -= 1;
+        }
+    }
+    for a in 0..MA {
+        if g.ar[a] > 0.0 {
+            g.ax[a] = wrap(g.ax[a] + g.avx[a], WF);
+            g.ay[a] = wrap(g.ay[a] + g.avy[a], HF);
+        }
+    }
+
+    // пули × астероиды
+    for b in 0..MB {
+        for a in 0..MA {
+            if g.bl[b] > 0 && g.ar[a] > 0.0 {
+                let dx = g.bx[b] - g.ax[a];
+                let dy = g.by[b] - g.ay[a];
+                if dx * dx + dy * dy < g.ar[a] * g.ar[a] {
+                    g.bl[b] = 0;
+                    hit_asteroid(g, a);
+                }
+            }
+        }
+    }
+
+    // корабль × астероиды
+    if g.inv == 0 {
+        for a in 0..MA {
+            if g.ar[a] > 0.0 && g.inv == 0 {
+                let dx = g.px - g.ax[a];
+                let dy = g.py - g.ay[a];
+                let rr = g.ar[a] + 9.0;
+                if dx * dx + dy * dy < rr * rr {
+                    g.lives -= 1;
+                    if g.lives <= 0 {
+                        g.over = 1;
+                    } else {
+                        g.px = 400.0; g.py = 300.0; g.pvx = 0.0; g.pvy = 0.0;
+                        g.inv = 150;
+                    }
+                }
+            }
+        }
+    }
+
+    // волна закончилась
+    let mut alive = 0;
+    for a in 0..MA {
+        if g.ar[a] > 0.0 { alive += 1; }
+    }
+    if alive == 0 {
+        g.wave += 1;
+        start_wave(g);
+    }
+}
+
+// ---------- рисование ----------
+
+fn line_f(x1: f64, y1: f64, x2: f64, y2: f64, c: u32) {
+    DrawLine(x1 as i32, y1 as i32, x2 as i32, y2 as i32, c);
+}
+
+// Корабль-треугольник с центром в (x, y), повёрнутый на угол a.
+fn draw_ship(x: f64, y: f64, a: f64, size: f64, flame: i32, c: u32) {
+    let nx = x + sin(a) * size;
+    let ny = y - cos(a) * size;
+    let lx = x + sin(a + 2.5) * size * 0.8;
+    let ly = y - cos(a + 2.5) * size * 0.8;
+    let rx = x + sin(a - 2.5) * size * 0.8;
+    let ry = y - cos(a - 2.5) * size * 0.8;
+    line_f(nx, ny, lx, ly, c);
+    line_f(nx, ny, rx, ry, c);
+    line_f(lx, ly, rx, ry, c);
+    if flame == 1 {
+        let fx = x - sin(a) * size * 1.2;
+        let fy = y + cos(a) * size * 1.2;
+        let mx = x - sin(a) * size * 0.45;
+        let my = y + cos(a) * size * 0.45;
+        line_f(fx, fy, mx + cos(a) * 4.0, my + sin(a) * 4.0, ORANGE);
+        line_f(fx, fy, mx - cos(a) * 4.0, my - sin(a) * 4.0, ORANGE);
+    }
+}
+
+fn draw_asteroid(g: &Game, i: int<0, MA - 1>) {
+    let step = TAU / 8.0;
+    for k in 0..SV {
+        let k2 = (k + 1) % SV;
+        let a1 = (k as f64) * step;
+        let a2 = ((k + 1) as f64) * step;
+        let r1 = g.ar[i] * g.shp[i * SV + k];
+        let r2 = g.ar[i] * g.shp[i * SV + k2];
+        line_f(g.ax[i] + sin(a1) * r1, g.ay[i] - cos(a1) * r1,
+               g.ax[i] + sin(a2) * r2, g.ay[i] - cos(a2) * r2, WHITE);
+    }
+}
+
+// Число из семи цифр с ведущими нулями; буфер заканчивается нулём, как требует C.
+fn draw_num(x: i32, y: i32, size: i32, n: i32, c: u32) {
+    let mut buf: [u8; 8] = [48; 8];
+    let mut v = if n < 0 { 0 } else { n };
+    for k in 0..7 {
+        buf[6 - k] = (48 + v % 10) as u8;
+        v = v / 10;
+    }
+    buf[7] = 0;
+    DrawText(&buf, x, y, size, c);
+}
+
+fn draw(g: &Game) {
+    BeginDrawing();
+    ClearBackground(BLACK);
+
+    for a in 0..MA {
+        if g.ar[a] > 0.0 { draw_asteroid(g, a); }
+    }
+    for b in 0..MB {
+        if g.bl[b] > 0 {
+            DrawRectangle(g.bx[b] as i32 - 1, g.by[b] as i32 - 1, 3, 3, YELLOW);
+        }
+    }
+    if g.over == 0 {
+        // во время неуязвимости корабль мигает
+        if g.inv / 6 % 2 == 0 {
+            draw_ship(g.px, g.py, g.pa, 14.0, g.thrust, SKYBLUE);
+        }
+    }
+
+    // HUD
+    DrawText("SCORE", 16, 12, 20, GRAY);
+    draw_num(16, 34, 24, g.score, WHITE);
+    DrawText("WAVE", W - 110, 12, 20, GRAY);
+    draw_num(W - 140, 34, 24, g.wave, WHITE);
+    for l in 0..3 {
+        if l < g.lives {
+            draw_ship(24.0 + (l as f64) * 26.0, 84.0, 0.0, 10.0, 0, SKYBLUE);
+        }
+    }
+    if g.over == 1 {
+        // строковые литералы можно передавать только в extern-функции, поэтому центрируем вручную
+        DrawText("GAME OVER", (W - MeasureText("GAME OVER", 56)) / 2, 240, 56, RED);
+        DrawText("PRESS ENTER TO PLAY AGAIN", (W - MeasureText("PRESS ENTER TO PLAY AGAIN", 22)) / 2, 320, 22, WHITE);
+    }
+    EndDrawing();
+}
+
+fn main() {
+    InitWindow(W, H, "Asteroids - Shrimp + raylib");
+    SetTargetFPS(60);
+    srand(20240607);
+    let mut g = new_game();
+    reset(&mut g);
+    while WindowShouldClose() == 0 {
+        update(&mut g);
+        draw(&g);
+    }
+}

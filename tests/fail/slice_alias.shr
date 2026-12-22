@@ -1,0 +1,2 @@
+fn f(a: &mut [i32], b: &[i32]) { a[0] = b[0]; }
+fn main() { let mut x = [1, 2, 3, 4]; f(&mut x[..2], &x[1..]); }

@@ -1,0 +1,2 @@
+type Odd = u8 where self != 7;
+fn main() {}

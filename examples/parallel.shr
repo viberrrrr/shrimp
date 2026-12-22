@@ -1,0 +1,48 @@
+// par for: параллельные циклы, безопасные по построению.
+// Компилятор доказывает, что итерации пишут в разные ячейки (`a[i]`), и запускает их на всех ядрах.
+
+fn scale(dst: &mut [i64], src: &[i64], k: i64) {
+    assert(len(dst) == len(src));
+    par for i in 0..len(dst) {
+        dst[i] = src[i] * k;
+    }
+}
+
+fn square_all(a: &mut [i32]) {
+    par for i in 0..len(a) {
+        a[i] = a[i] * a[i];              // читаем и пишем только a[i]
+    }
+}
+
+struct Particle { x: i32, v: i32 }
+
+fn main() {
+    let n = 200000;
+    let mut data: Vec<i32> = Vec::with_len(n, 7);
+    square_all(&mut data);
+    println("data[0] = ", data[0], ", data[199999] = ", data[199999]);
+
+    let src: [i64; 5] = [1, 2, 3, 4, 5];
+    let mut dst: [i64; 5] = [0; 5];
+    scale(&mut dst, &src, 10);
+    println("dst = ", dst[0], " ", dst[1], " ", dst[2], " ", dst[3], " ", dst[4]);
+
+    // Двумерный массив: каждая итерация владеет своей строкой.
+    let mut grid: [[i32; 4]; 3] = [[0; 4]; 3];
+    par for r in 0..3 {
+        for c in 0..4 {
+            grid[r][c] = (r * 10 + c) as i32;
+        }
+    }
+    println("grid[2][3] = ", grid[2][3]);
+
+    // Поле структуры через a[i].f; внешние скаляры можно читать.
+    let dt = 3;
+    let mut ps: [Particle; 4] = [Particle { x: 0, v: 5 }; 4];
+    par for i in 0..4 {
+        ps[i].x = ps[i].v * dt + (i as i32);
+        if i == 2 { continue; }          // `continue` разрешён
+        ps[i].v = 0;
+    }
+    println("ps[1].x = ", ps[1].x, ", ps[2].v = ", ps[2].v);
+}

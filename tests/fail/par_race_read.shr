@@ -1,0 +1,1 @@
+fn main() { let mut a: [i32; 10] = [0; 10]; par for i in 1..10 { a[i] = a[i - 1] + 1; } }

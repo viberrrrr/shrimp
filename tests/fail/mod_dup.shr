@@ -1,0 +1,2 @@
+mod a { pub fn f() {} pub fn f() {} }
+fn main() {}

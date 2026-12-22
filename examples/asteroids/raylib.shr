@@ -1,0 +1,39 @@
+// Привязки к raylib (https://www.raylib.com).
+//
+// `extern fn` — объявление C-функции без тела. Разрешены: целые фиксированной ширины (u8, i32, u32, ...),
+// f64, срезы `&[T]` / `&mut [T]` (в C уходит только указатель) и строковый литерал вместо `&[u8]`
+// (компилятор добавляет завершающий ноль). Результат C-функции принимается на веру.
+//
+// Color в raylib — структура из четырёх байт r, g, b, a. На x64 такая структура передаётся в одном
+// регистре как 32-битное целое, поэтому здесь цвет — это просто u32 вида 0xAABBGGRR.
+
+pub extern fn InitWindow(width: i32, height: i32, title: &[u8]);
+pub extern fn CloseWindow();
+pub extern fn WindowShouldClose() -> u8;
+pub extern fn SetTargetFPS(fps: i32);
+pub extern fn BeginDrawing();
+pub extern fn EndDrawing();
+pub extern fn ClearBackground(color: u32);
+pub extern fn DrawLine(x1: i32, y1: i32, x2: i32, y2: i32, color: u32);
+pub extern fn DrawRectangle(x: i32, y: i32, width: i32, height: i32, color: u32);
+pub extern fn DrawText(text: &[u8], x: i32, y: i32, size: i32, color: u32);
+pub extern fn MeasureText(text: &[u8], size: i32) -> i32;
+pub extern fn IsKeyDown(key: i32) -> u8;
+pub extern fn IsKeyPressed(key: i32) -> u8;
+
+pub const KEY_SPACE: i32 = 32;
+pub const KEY_A: i32 = 65;
+pub const KEY_D: i32 = 68;
+pub const KEY_W: i32 = 87;
+pub const KEY_ENTER: i32 = 257;
+pub const KEY_RIGHT: i32 = 262;
+pub const KEY_LEFT: i32 = 263;
+pub const KEY_UP: i32 = 265;
+
+pub const WHITE: u32 = 0xFFFFFFFF;
+pub const BLACK: u32 = 0xFF000000;
+pub const GRAY: u32 = 0xFF828282;
+pub const YELLOW: u32 = 0xFF00F9FD;
+pub const ORANGE: u32 = 0xFF00A1FF;
+pub const RED: u32 = 0xFF3729E6;
+pub const SKYBLUE: u32 = 0xFFFFBF66;

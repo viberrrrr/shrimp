@@ -1,0 +1,198 @@
+// std::bytes — «строки» как срезы байтов (`&[u8]`, `Vec<u8>`): в языке нет отдельного строкового типа.
+// Результаты-индексы: -1 значит «не нашлось». Срезы-результаты вернуть нельзя (ссылки живут только
+// в параметрах), поэтому поиск и обрезка возвращают границы, а вырезать подстроку можно так: `&s[a..b]`.
+
+pub fn is_digit(c: u8) -> bool { c >= 48 && c <= 57 }
+pub fn is_upper(c: u8) -> bool { c >= 65 && c <= 90 }
+pub fn is_lower(c: u8) -> bool { c >= 97 && c <= 122 }
+pub fn is_alpha(c: u8) -> bool { is_upper(c) || is_lower(c) }
+pub fn is_alnum(c: u8) -> bool { is_alpha(c) || is_digit(c) }
+pub fn is_space(c: u8) -> bool { c == 32 || (c >= 9 && c <= 13) }
+
+pub fn to_upper(c: u8) -> u8 { if is_lower(c) { c - 32 } else { c } }
+pub fn to_lower(c: u8) -> u8 { if is_upper(c) { c + 32 } else { c } }
+
+// Равенство двух срезов.
+pub fn eq(a: &[u8], b: &[u8]) -> bool {
+    if len(a) != len(b) { return false; }
+    for i in 0..len(a) {
+        if a[i] != b[i] { return false; }
+    }
+    true
+}
+
+pub fn starts_with(s: &[u8], p: &[u8]) -> bool {
+    if len(p) > len(s) { return false; }
+    for i in 0..len(p) {
+        if s[i] != p[i] { return false; }
+    }
+    true
+}
+
+pub fn ends_with(s: &[u8], p: &[u8]) -> bool {
+    if len(p) > len(s) { return false; }
+    let off = len(s) - len(p);
+    for i in 0..len(p) {
+        if s[off + i] != p[i] { return false; }
+    }
+    true
+}
+
+// Индекс первого вхождения `p` в `s` или -1.
+pub fn find(s: &[u8], p: &[u8]) -> i64 {
+    if len(p) > len(s) { return -1; }
+    let last = len(s) - len(p);
+    for i in 0..=last {
+        let mut ok = true;
+        let mut j = 0;
+        while j < len(p) && ok {
+            if s[i + j] != p[j] { ok = false; }
+            j = j + 1;
+        }
+        if ok { return i; }
+    }
+    -1
+}
+
+// Индекс первого байта `c` начиная с `from` или -1.
+pub fn find_byte(s: &[u8], c: u8, from: i64) -> i64 {
+    let mut i = from;
+    while i < len(s) {
+        if s[i] == c { return i; }
+        i = i + 1;
+    }
+    -1
+}
+
+pub fn count_byte(s: &[u8], c: u8) -> i64 {
+    let mut n: i64 = 0;
+    for i in 0..len(s) {
+        if s[i] == c { n = n + 1; }
+    }
+    n
+}
+
+// Граница после начальных пробелов.
+pub fn trim_start(s: &[u8]) -> i64 {
+    let mut i: i64 = 0;
+    while i < len(s) && is_space(s[i]) { i = i + 1; }
+    i
+}
+
+// Граница перед конечными пробелами: `&s[trim_start(s)..trim_end(s)]` — строка без пробелов по краям.
+pub fn trim_end(s: &[u8]) -> i64 {
+    let mut e: i64 = len(s);
+    while e > 0 && is_space(s[e - 1]) { e = e - 1; }
+    e
+}
+
+// Следующее слово: пропускает разделители `sep` с позиции `from` и возвращает начало слова либо -1;
+// конец слова — `find_byte(s, sep, start)` (или len(s), если -1).
+pub fn next_word(s: &[u8], sep: u8, from: i64) -> i64 {
+    let mut i = from;
+    while i < len(s) && s[i] == sep { i = i + 1; }
+    if i < len(s) { i } else { -1 }
+}
+
+// ---------- числа ----------
+
+pub struct Parsed { ok: bool, value: i64 }
+
+// Десятичное целое со знаком; `ok = false`, если пусто, есть лишние символы или не помещается в i64.
+pub fn parse_i64(s: &[u8]) -> Parsed {
+    let n = len(s);
+    let mut i: i64 = 0;
+    let mut neg = false;
+    if n > 0 && (s[0] == 45 || s[0] == 43) {
+        neg = s[0] == 45;
+        i = 1;
+    }
+    if i >= n { return Parsed { ok: false, value: 0 }; }
+    let mut acc: u64 = 0;
+    while i < n {
+        let c = s[i];
+        if !is_digit(c) { return Parsed { ok: false, value: 0 }; }
+        let d: int<0, 9> = (c - 48) % 10;
+        if acc > (9223372036854775808 - d) / 10 { return Parsed { ok: false, value: 0 }; }
+        acc = acc *% 10 +% (d as u64);
+        i = i + 1;
+    }
+    if neg {
+        if acc == 9223372036854775808 { return Parsed { ok: true, value: -9223372036854775807 - 1 }; }
+        let m: i64 = acc as i64;
+        return Parsed { ok: true, value: 0 - m };
+    }
+    if acc > 9223372036854775807 { return Parsed { ok: false, value: 0 }; }
+    Parsed { ok: true, value: acc as i64 }
+}
+
+// ---------- построение строк ----------
+
+pub fn push_bytes(out: &mut Vec<u8>, s: &[u8]) {
+    for i in 0..len(s) {
+        push(out, s[i]);
+    }
+}
+
+// Десятичная запись числа.
+pub fn push_i64(out: &mut Vec<u8>, v: i64) {
+    let mut m: u64 = 0;
+    if v < 0 {
+        push(out, 45);
+        let t: i64 = v + 1;
+        m = (0 - t) as u64 + 1;
+    } else {
+        m = v as u64;
+    }
+    push_u64(out, m);
+}
+
+pub fn push_u64(out: &mut Vec<u8>, v: u64) {
+    if v == 0 {
+        push(out, 48);
+        return;
+    }
+    let mut buf: [u8; 20] = [0; 20];
+    let mut n: int<0, 20> = 0;
+    let mut x = v;
+    while x > 0 && n < 20 {
+        buf[n] = ((x % 10) + 48) as u8;
+        x = x / 10;
+        n = n + 1;
+    }
+    let mut k = n;
+    while k > 0 {
+        k = k - 1;
+        push(out, buf[k]);
+    }
+}
+
+// Шестнадцатеричная запись (строчные буквы).
+pub fn push_hex(out: &mut Vec<u8>, v: u64) {
+    if v == 0 {
+        push(out, 48);
+        return;
+    }
+    let mut buf: [u8; 16] = [0; 16];
+    let mut n: int<0, 16> = 0;
+    let mut x = v;
+    while x > 0 && n < 16 {
+        let d = x % 16;
+        if d < 10 { buf[n] = (d + 48) as u8; } else { buf[n] = (d + 87) as u8; }
+        x = x / 16;
+        n = n + 1;
+    }
+    let mut k = n;
+    while k > 0 {
+        k = k - 1;
+        push(out, buf[k]);
+    }
+}
+
+pub fn to_upper_all(s: &mut [u8]) {
+    for i in 0..len(s) { s[i] = to_upper(s[i]); }
+}
+
+pub fn to_lower_all(s: &mut [u8]) {
+    for i in 0..len(s) { s[i] = to_lower(s[i]); }
+}

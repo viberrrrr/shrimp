@@ -1,0 +1,8 @@
+[1000] initializer: value 1000 can never fit `u8` ── examples/errors/type_mismatch.shr:3:21 
+
+   3  │     let small: u8 = 1000;
+      │                     ────
+      │                     ╰── 1000 is outside `u8`
+
+  help `u8` accepts only [0, 255]
+

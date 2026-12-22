@@ -1,0 +1,5 @@
+extern fn bad(x: bool);
+
+fn main() {
+    bad(true);
+}

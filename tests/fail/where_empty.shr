@@ -1,0 +1,2 @@
+type Never = u8 where self > 5 && self < 3;
+fn main() {}

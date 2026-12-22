@@ -1,0 +1,10 @@
+[x] postcondition of `bump` is violated: `r > x` ── examples/errors/postcondition.shr:3:5 
+
+   2  │ fn bump(x: int<0, 10>) -> r: int<0, 10> where r > x {
+      │                                               ─
+      │                                               ╰── postcondition declared here
+   3  │     x
+      │     ─
+      │     ╰── the returned value can never satisfy it
+
+

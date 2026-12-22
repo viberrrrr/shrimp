@@ -1,0 +1,33 @@
+const N: int = 20000000;
+static mut S: [bool; N + 1];
+
+fn sieve(s: &mut [bool; N + 1]) -> u64 {
+    for i in 0..=N { s[i] = true; }
+    s[0] = false;
+    s[1] = false;
+    let mut i: u32 = 2;
+    while i * i <= N {
+        if s[i] {
+            let mut j = i * i;
+            while j <= N {
+                s[j] = false;
+                j += i;
+            }
+        }
+        i += 1;
+    }
+    let mut c: u64 = 0;
+    for k in 0..=N {
+        if s[k] { c +%= 1; }
+    }
+    c
+}
+
+fn main() {
+    let t0 = clock_ns();
+    let mut total: u64 = 0;
+    for _r in 0..5 { total +%= sieve(&mut S); }
+    let t1 = clock_ns();
+    println("primes*5 ", total);
+    println("ms ", (t1 -% t0) / 1000000);
+}

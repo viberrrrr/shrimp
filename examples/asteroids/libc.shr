@@ -1,0 +1,6 @@
+// Привязки к libc / libm (линкуются рантаймом автоматически).
+
+pub extern fn sin(x: f64) -> f64;
+pub extern fn cos(x: f64) -> f64;
+pub extern fn srand(seed: u32);
+pub extern fn rand() -> i32;

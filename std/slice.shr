@@ -1,0 +1,76 @@
+// std::slice — работа со срезами и `Vec`: заполнение, копирование, разворот, свёртки.
+
+pub fn fill<T>(a: &mut [T], v: T) {
+    for i in 0..len(a) { a[i] = v; }
+}
+
+// Копирует `src` в начало `dst` (длина `src` не больше длины `dst`, иначе остановка с кодом 4).
+pub fn copy<T>(dst: &mut [T], src: &[T]) {
+    assert(len(src) <= len(dst));
+    for i in 0..len(src) { dst[i] = src[i]; }
+}
+
+pub fn reverse<T>(a: &mut [T]) {
+    let n = len(a);
+    let mut i: i64 = 0;
+    while i < n - 1 - i {
+        let t = a[i];
+        a[i] = a[n - 1 - i];
+        a[n - 1 - i] = t;
+        i = i + 1;
+    }
+}
+
+// Дописывает все элементы `src` в конец `v`.
+pub fn extend<T>(v: &mut Vec<T>, src: &[T]) {
+    for i in 0..len(src) { push(v, src[i]); }
+}
+
+// Индекс первого элемента, равного `x`, или -1.
+pub fn index_of<T>(a: &[T], x: T) -> i64 {
+    for i in 0..len(a) {
+        if a[i] == x { return i; }
+    }
+    -1
+}
+
+pub fn contains<T>(a: &[T], x: T) -> bool { index_of(a, x) >= 0 }
+
+pub fn count<T>(a: &[T], x: T) -> i64 {
+    let mut n: i64 = 0;
+    for i in 0..len(a) {
+        if a[i] == x { n = n + 1; }
+    }
+    n
+}
+
+pub fn minimum<T>(a: &[T]) -> T {
+    assert(len(a) > 0);
+    let mut m = a[0];
+    for i in 1..len(a) {
+        if a[i] < m { m = a[i]; }
+    }
+    m
+}
+
+pub fn maximum<T>(a: &[T]) -> T {
+    assert(len(a) > 0);
+    let mut m = a[0];
+    for i in 1..len(a) {
+        if a[i] > m { m = a[i]; }
+    }
+    m
+}
+
+// Сумма с проверкой переполнения i64.
+pub fn sum(a: &[i64]) -> i64 {
+    let mut s: i64 = 0;
+    for i in 0..len(a) { s = s + a[i]; }
+    s
+}
+
+pub fn sum_f64(a: &[f64]) -> f64 {
+    let mut s = 0.0;
+    for i in 0..len(a) { s = s + a[i]; }
+    s
+}

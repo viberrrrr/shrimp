@@ -1,0 +1,5 @@
+mod a {
+    fn secret() -> i32 { 1 }
+    pub fn open() -> i32 { secret() }
+}
+fn main() { println(a::secret()); }
